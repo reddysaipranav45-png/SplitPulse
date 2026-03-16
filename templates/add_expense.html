@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Expenses — {{ trip.trip_name }}{% endblock %}
+{% block content %}
+
+<div class="bc"><a href="/">Trips</a> / {{ trip.trip_name }}</div>
+<div class="ph">
+  <div>
+    <div class="ph-title">💸 Add Expense</div>
+    <div class="ph-sub">Log what was spent and by whom</div>
+  </div>
+</div>
+
+<div class="form-wrap">
+  <div class="form-card wide">
+    <form method="POST">
+      <div class="frow">
+        <div class="fg">
+          <label>Paid By</label>
+          <select name="paid_by" required>
+            {% for m in members %}
+            <option value="{{ m.name }}">{{ m.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fg">
+          <label>Amount (₹)</label>
+          <input type="number" name="amount" step="0.01" min="0" placeholder="0.00" required/>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label>Category</label>
+          <select name="category">
+            <option>Food</option>
+            <option>Transport</option>
+            <option>Hotel</option>
+            <option>Activities</option>
+            <option>Shopping</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Date</label>
+          <input type="date" name="expense_date"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Description</label>
+        <input type="text" name="description" placeholder="What was this for?"/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">+ Add Expense</button>
+    </form>
+
+    {% if expenses %}
+    <div class="expense-list">
+      <div class="el-label">{{ expenses|length }} Expense{% if expenses|length != 1 %}s{% endif %} Logged</div>
+      <table class="exp-table">
+        <thead>
+          <tr>
+            <th>Date</th><th>Paid By</th><th>Category</th><th>Description</th><th>Amount</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in expenses %}
+          <tr>
+            <td>{{ e.expense_date or '—' }}</td>
+            <td><span class="chip-sm">{{ e.paid_by }}</span></td>
+            <td>{{ e.category or '—' }}</td>
+            <td>{{ e.description or '—' }}</td>
+            <td class="a-cell">₹{{ "%.2f"|format(e.amount) }}</td>
+            <td><a href="{{ url_for('delete_expense', expense_id=e.id, trip_id=trip.id) }}" class="del-btn" title="Delete">✕</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="form-footer">
+      <a href="{{ url_for('settlement', trip_id=trip.id) }}" class="btn btn-teal">📊 View Settlement →</a>
+      <a href="/" class="back-link">← Dashboard</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

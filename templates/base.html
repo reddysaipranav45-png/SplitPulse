@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SplitPulse{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+  <nav class="nav">
+    <a href="/" class="brand">
+      <span class="brand-pill">⚡</span>
+      <span>Split<em>Pulse</em></span>
+    </a>
+    <div class="nav-links">
+      <a href="/"              class="nav-link">Dashboard</a>
+      <a href="/create_trip"   class="nav-btn">+ New Trip</a>
+      <div class="nav-user-wrap">
+        {% if user.picture %}
+          <img src="{{ user.picture }}" alt="{{ user.name }}" class="nav-avatar-img"/>
+        {% else %}
+          <div class="nav-avatar-init">{{ user.initial }}</div>
+        {% endif %}
+        <div class="nav-user-info">
+          <span class="nav-user-name">{{ user.name.split(' ')[0] }}</span>
+          <span class="nav-user-email">{{ user.email }}</span>
+        </div>
+       <a href="/logout" class="btn-signout">Sign Out</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="alert">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>SplitPulse &copy; 2025 — Split smart, settle fast ⚡</footer>
+</body>
+</html>

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Settlement — {{ trip.trip_name }}{% endblock %}
+{% block content %}
+
+<div class="bc"><a href="/">Trips</a> / {{ trip.trip_name }}</div>
+<div class="ph">
+  <div>
+    <div class="ph-title">⚡ Settlement</div>
+    <div class="ph-sub">Who owes whom? Settle up in seconds.</div>
+  </div>
+</div>
+
+{% if error %}
+  <div class="alert">{{ error }}</div>
+  <a href="/" class="btn btn-ghost">← Dashboard</a>
+{% else %}
+
+<!-- Summary Strip -->
+<div class="summary-strip">
+  <div class="s-item"><div class="s-lbl">Total Spent</div><div class="s-val orange">₹{{ "%.2f"|format(total) }}</div></div>
+  <div class="s-item"><div class="s-lbl">Fair Share / Person</div><div class="s-val">₹{{ "%.2f"|format(share) }}</div></div>
+  <div class="s-item"><div class="s-lbl">Settlements Needed</div><div class="s-val green">{{ transactions|length }}</div></div>
+  <div class="s-item"><div class="s-lbl">Amount to Settle</div><div class="s-val orange">₹{{ "%.2f"|format(transactions|sum(attribute='amount')) }}</div></div>
+</div>
+
+<!-- Charts -->
+<div class="charts-row">
+  {% if chart_bar %}
+  <div class="chart-card">
+    <h3>💰 Contribution vs Fair Share</h3>
+    <img src="{{ url_for('static', filename=chart_bar) }}" alt="Bar Chart" class="chart-img"/>
+  </div>
+  {% endif %}
+  {% if chart_donut %}
+  <div class="chart-card">
+    <h3>🍩 Expenses by Category</h3>
+    <img src="{{ url_for('static', filename=chart_donut) }}" alt="Donut Chart" class="chart-img"/>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Balance Table -->
+<div class="sh2">Balance Sheet</div>
+<div class="table-wrap">
+  <table class="dtable">
+    <thead>
+      <tr>
+        <th>Member</th><th>Paid (₹)</th><th>Fair Share (₹)</th><th>Balance (₹)</th><th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in balances %}
+      <tr>
+        <td>
+          <span class="av">{{ b.name[0]|upper }}</span>
+          {{ b.name }}
+        </td>
+        <td>{{ "%.2f"|format(b.paid) }}</td>
+        <td>{{ "%.2f"|format(b.share) }}</td>
+        <td class="{{ 'pos' if b.balance >= 0 else 'neg' }}">
+          {% if b.balance >= 0 %}+{% endif %}{{ "%.2f"|format(b.balance) }}
+        </td>
+        <td>
+          {% if b.balance > 0 %}<span class="sbadge gets">Gets Back</span>
+          {% elif b.balance < 0 %}<span class="sbadge owes">Owes</span>
+          {% else %}<span class="sbadge even">Settled ✓</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Transactions -->
+<div class="sh2">Settlements to Make</div>
+{% if transactions %}
+<div class="txn-grid" id="txn-grid">
+  {% for t in transactions %}
+  <div class="txn-card" id="txn-{{ loop.index0 }}"
+       data-payer="{{ t.payer }}" data-receiver="{{ t.receiver }}" data-amount="{{ t.amount }}">
+    <div class="txn-from">
+      <span class="av av-red">{{ t.payer[0]|upper }}</span>
+      <div><div class="txn-name">{{ t.payer }}</div><div class="txn-role">pays</div></div>
+    </div>
+    <div class="txn-mid">
+      <div class="txn-lbl">sends</div>
+      <div class="txn-amt">₹{{ "%.2f"|format(t.amount) }}</div>
+      <div class="txn-arrow">→</div>
+    </div>
+    <div class="txn-to">
+      <div><div class="txn-name">{{ t.receiver }}</div><div class="txn-role">receives</div></div>
+      <span class="av av-green">{{ t.receiver[0]|upper }}</span>
+    </div>
+    <div class="settle-wrap">
+      <button class="btn-settle" onclick="settle({{ loop.index0 }}, this)">✓ Settle</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="all-settled" id="all-done">🎉 All squared up! Everyone is settled!</div>
+
+{% else %}
+<div class="settled-msg">🎉 Everyone is already settled! No transactions needed.</div>
+{% endif %}
+
+<div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem">
+  <a href="{{ url_for('add_expense', trip_id=trip.id) }}" class="btn btn-ghost">← Edit Expenses</a>
+  <a href="/" class="btn btn-ghost">🏠 Dashboard</a>
+</div>
+
+{% endif %}
+
+<script>
+const totalTxns = {{ transactions|length }};
+let settled = 0;
+
+function settle(idx, btn) {
+  const card = document.getElementById('txn-' + idx);
+  if (!card || card.classList.contains('is-settled')) return;
+  card.classList.add('is-settled');
+  btn.closest('.settle-wrap').innerHTML = '<span class="settled-check">✓ Settled</span>';
+  settled++;
+  if (settled >= totalTxns) {
+    document.getElementById('all-done').style.display = 'block';
+    document.getElementById('all-done').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+</script>
+{% endblock %}

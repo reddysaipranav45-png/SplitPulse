@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Members — {{ trip.trip_name }}{% endblock %}
+{% block content %}
+
+<div class="bc"><a href="/">Trips</a> / {{ trip.trip_name }}</div>
+<div class="ph">
+  <div>
+    <div class="ph-title">👥 Members</div>
+    <div class="ph-sub">Add everyone splitting this trip</div>
+  </div>
+</div>
+
+<div class="form-wrap">
+  <div class="form-card wide">
+    <form method="POST" style="display:flex;gap:.7rem">
+      <input type="text" name="name" placeholder="Member name" required style="flex:1"/>
+      <button type="submit" class="btn btn-primary">+ Add</button>
+    </form>
+
+    {% if members %}
+    <div class="member-list">
+      <div class="ml-label">{{ members|length }} Member{% if members|length != 1 %}s{% endif %} Added</div>
+      <div class="member-chips">
+        {% for m in members %}
+        <div class="member-chip">
+          <div class="chip-av">{{ m.name[0]|upper }}</div>
+          {{ m.name }}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="form-footer">
+      <a href="{{ url_for('add_expense', trip_id=trip.id) }}" class="btn btn-primary">💸 Add Expenses →</a>
+      <a href="/" class="back-link">← Dashboard</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

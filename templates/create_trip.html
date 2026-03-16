@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}New Trip — SplitPulse{% endblock %}
+{% block content %}
+
+<div class="form-wrap">
+  <div class="form-card">
+    <div class="fc-head">
+      <span class="fc-icon">🌍</span>
+      <h1>Create New Trip</h1>
+      <p>Name your adventure and start splitting</p>
+    </div>
+    <form method="POST">
+      <div class="fg">
+        <label>Trip Name</label>
+        <input type="text" name="trip_name" placeholder="e.g. Goa Beach Trip 🏖️" required/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Create Trip →</button>
+    </form>
+    <a href="/" class="back-link">← Back to Dashboard</a>
+  </div>
+</div>
+
+{% endblock %}

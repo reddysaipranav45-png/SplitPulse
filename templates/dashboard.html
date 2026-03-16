@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SplitPulse{% endblock %}
+{% block content %}
+
+<div class="ph">
+  <div>
+    <div class="ph-title">Your Trips 🗺️</div>
+    <div class="ph-sub">Welcome back, {{ user.name.split(' ')[0] }}! Track, split, and settle every expense.</div>
+  </div>
+  <a href="/create_trip" class="btn btn-primary">+ New Trip</a>
+</div>
+
+{% if trips %}
+<div class="trip-grid">
+  {% for trip in trips %}
+  <div class="trip-card">
+
+    <div class="card-menu-wrap">
+      <button class="three-dots" data-id="{{ trip.id | string }}" onclick="toggleMenu(this.dataset.id)">⋮</button>
+      <div class="card-menu" id="menu-{{ trip.id | string }}">
+        <a href="{{ url_for('delete_trip', trip_id=trip.id) }}"
+           class="menu-item delete"
+           onclick="return confirm('Delete this trip? This cannot be undone.')">
+          🗑️ Delete Trip
+        </a>
+      </div>
+    </div>
+
+    <div class="tc-top">
+      <div class="tc-icon">🧳</div>
+      <div>
+        <div class="tc-name">{{ trip.trip_name }}</div>
+        <div class="tc-stats">
+          <span class="badge">👥 {{ trip.member_count }} members</span>
+          <span class="badge">🧾 {{ trip.expense_count }} expenses</span>
+          <span class="badge badge-amt">₹ {{ "%.2f"|format(trip.total) }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="tc-actions">
+      <a href="{{ url_for('add_member',  trip_id=trip.id) }}" class="btn btn-ghost">👤 Members</a>
+      <a href="{{ url_for('add_expense', trip_id=trip.id) }}" class="btn btn-ghost">💸 Expenses</a>
+      <a href="{{ url_for('settlement',  trip_id=trip.id) }}" class="btn btn-primary">⚡ Settle</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🗺️</div>
+  <h2>No trips yet</h2>
+  <p>Create your first trip and start splitting expenses.</p>
+  <a href="/create_trip" class="btn btn-primary">Create Trip</a>
+</div>
+{% endif %}
+
+<script>
+function toggleMenu(id) {
+  document.querySelectorAll('.card-menu.open').forEach(function(m) {
+    if (m.id !== 'menu-' + id) m.classList.remove('open');
+  });
+  document.getElementById('menu-' + id).classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.card-menu-wrap')) {
+    document.querySelectorAll('.card-menu.open').forEach(function(m) {
+      m.classList.remove('open');
+    });
+  }
+});
+</script>
+
+{% endblock %}

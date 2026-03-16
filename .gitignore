@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+database.db
+static/bar_*.png
+static/donut_*.png
+.flask_dance_*
